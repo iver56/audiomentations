@@ -23,6 +23,9 @@ jobs:
           - python: "3.13"
             coverage: "false"
             req: dev_requirements_np2x.txt
+          - python: "3.14"
+            coverage: "false"
+            req: dev_requirements_py314.txt
 
     steps:
       - uses: actions/checkout@v4

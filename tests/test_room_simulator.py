@@ -39,7 +39,15 @@ def test_simulate_apply_parity():
         np.float32
     ).flatten()
 
-    assert augmented_samples_simulate == pytest.approx(augmented_samples_apply)
+    # Since pyroomacoustics 0.7.7, room.simulate() may append trailing zero padding,
+    # so its output can be slightly longer than the full convolution returned by apply().
+    # Since 0.11.0, simulate() uses FFT convolution, so allow float32 rounding noise.
+    num_samples = len(augmented_samples_apply)
+    assert len(augmented_samples_simulate) >= num_samples
+    assert augmented_samples_simulate[:num_samples] == pytest.approx(
+        augmented_samples_apply, abs=1e-6
+    )
+    assert np.all(augmented_samples_simulate[num_samples:] == 0.0)
 
 
 def test_failing_case():
@@ -107,8 +115,12 @@ def test_input_with_absorption(leave_length_unchanged):
     theoretical_rt60 = augment.room.rt60_theory()
     measured_rt60 = augment.room.measure_rt60()[0][0]
 
-    # Experimentally set that in this case
-    assert np.isclose(theoretical_rt60, measured_rt60, atol=0.065)
+    # The measured RT60 should be in the same ballpark as the theoretical one. The
+    # tolerance is relative and fairly loose, because the ratio between them depends on
+    # the room and on the pyroomacoustics version (e.g. 0.11.0 changed both
+    # rt60_theory() and the ray tracer). Across random rooms the measured/theory ratio
+    # was observed in [0.81, 1.12] with pyroomacoustics 0.7.4 and [1.02, 1.27] with 0.11.0
+    assert 0.7 < measured_rt60 / theoretical_rt60 < 1.3
     assert processed_samples.dtype == samples.dtype
     assert not np.allclose(processed_samples[: len(samples)], samples)
     assert len(processed_samples.shape) == 1

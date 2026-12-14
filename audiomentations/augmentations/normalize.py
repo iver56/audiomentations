@@ -4,24 +4,35 @@ import numpy as np
 from numpy.typing import NDArray
 
 from audiomentations.core.transforms_interface import BaseWaveformTransform
-from audiomentations.core.utils import get_max_abs_amplitude
+from audiomentations.core.utils import (
+    convert_decibels_to_amplitude_ratio,
+    get_max_abs_amplitude,
+)
 
 
 class Normalize(BaseWaveformTransform):
     """
-    Apply a constant amount of gain, so that highest signal level present in the sound becomes
-    0 dBFS, i.e. the loudest level allowed if all samples must be between -1 and 1. Also known
-    as peak normalization.
+    Scale all channels by the same gain to reach the target sample peak in dBFS.
+    The default target is 0 dBFS (a peak amplitude of 1).
     """
 
     supports_multichannel = True
+    # Default for transforms pickled before the target was configurable.
+    target_peak_dbfs = 0.0
 
     def __init__(
-        self, apply_to: Literal["all", "only_too_loud_sounds"] = "all", p: float = 0.5
+        self,
+        apply_to: Literal["all", "only_too_loud_sounds"] = "all",
+        p: float = 0.5,
+        *,
+        target_peak_dbfs: float = 0.0,
     ):
         super().__init__(p)
         assert apply_to in ("all", "only_too_loud_sounds")
+        if not np.isfinite(target_peak_dbfs) or target_peak_dbfs > 0:
+            raise ValueError("target_peak_dbfs must be finite and at most 0")
         self.apply_to = apply_to
+        self.target_peak_dbfs = target_peak_dbfs
 
     def randomize_parameters(self, samples: NDArray[np.float32], sample_rate: int):
         super().randomize_parameters(samples, sample_rate)
@@ -31,13 +42,14 @@ class Normalize(BaseWaveformTransform):
     def apply(
         self, samples: NDArray[np.float32], sample_rate: int
     ) -> NDArray[np.float32]:
-        if (
-            self.apply_to == "only_too_loud_sounds"
-            and self.parameters["max_amplitude"] < 1.0
-        ):
+        peak = self.parameters["max_amplitude"]
+        target = convert_decibels_to_amplitude_ratio(self.target_peak_dbfs)
+        if self.apply_to == "only_too_loud_sounds" and peak <= target:
             return samples
 
-        if self.parameters["max_amplitude"] > 0:
-            return samples / self.parameters["max_amplitude"]
-        else:
-            return samples
+        if peak > 0:
+            normalized = samples / peak
+            if target != 1.0:
+                normalized *= target
+            return normalized
+        return samples

@@ -2,9 +2,8 @@
 
 _Added in v0.6.0_
 
-Apply a constant amount of gain, so that highest signal level present in the sound
-becomes 0 dBFS, i.e. the loudest level allowed if all samples must be between -1 and 1.
-Also known as peak normalization.
+Scale the waveform to the requested sample peak in dBFS. The default is 0 dBFS
+(an absolute amplitude of 1). The same gain is applied to every channel.
 
 # Normalize API
 
@@ -12,7 +11,12 @@ Also known as peak normalization.
 :   :octicons-milestone-24: Default: `"all"`. Defines the criterion for applying the transform.
 
     * **`"all"`**: Apply peak normalization to all inputs
-    * **`"only_too_loud_sounds"`**: Apply peak normalization only to inputs where the maximum absolute peak is greater than 1
+    * **`"only_too_loud_sounds"`**: Apply peak normalization only to inputs where the maximum absolute peak is above the configured target
+
+[`target_peak_dbfs`](#target_peak_dbfs){ #target_peak_dbfs }: `float`
+:   Default: `0.0`. Target sample peak in decibels relative to full scale.
+    Use a finite value at or below zero. For example, `Normalize(target_peak_dbfs=-6.0, p=1.0)`
+    brings the loudest sample to an absolute amplitude of about 0.501.
 
 [`p`](#p){ #p }: `float` • range: [0.0, 1.0]
 :   :octicons-milestone-24: Default: `0.5`. The probability of applying this transform.

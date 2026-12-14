@@ -12,11 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - python: "3.10"
-            req: dev_requirements.txt
-            coverage: "false"
           - python: "3.11"
-            req: dev_requirements_np2x.txt
+            req: dev_requirements.txt
           - python: "3.12"
             coverage: "false"
             req: dev_requirements_np2x.txt

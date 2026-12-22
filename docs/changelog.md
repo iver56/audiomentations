@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+* Fix the A-weighting envelope used by `AddColorNoise`: the +2.00 dB term of the A-weighting definition was added in the linear domain instead of applied as a multiplicative factor, so low frequencies were barely attenuated.
+
 ### Added
 
 * Add support for Python 3.14

@@ -89,6 +89,21 @@ def test_calculate_rms_without_silence():
     assert rms_short == pytest.approx(0.4)
 
 
+def test_calculate_rms_without_silence_last_window():
+    # The loud part sits entirely in the final 25 ms window, and the length is
+    # an exact multiple of the window size, so that window must be included.
+    sample_rate = 16000
+    window = int(0.025 * sample_rate)
+    samples_in = np.zeros(2 * window, dtype=np.float32)
+    samples_in[window:] = 0.4
+    assert calculate_rms_without_silence(samples_in, sample_rate) == pytest.approx(0.4)
+
+    # Multichannel input is windowed along the time axis, not the channel axis.
+    stereo = np.zeros((2, 2 * sample_rate), dtype=np.float32)
+    stereo[:, :sample_rate] = 0.4
+    assert calculate_rms_without_silence(stereo, sample_rate) == pytest.approx(0.4)
+
+
 @pytest.mark.parametrize(
     "sample_rate, n_fft",
     [

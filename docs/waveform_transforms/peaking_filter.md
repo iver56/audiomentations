@@ -26,6 +26,10 @@ Add a biquad peaking filter transform
 :   :octicons-milestone-24: Default: `5.0`. The maximum quality factor Q. The higher the
     Q, the steeper the transition band will be.
 
+[`zero_phase`](#zero_phase){ #zero_phase }: `bool`
+:   :octicons-milestone-24: Default: `False`. Set to `True` to filter forward and backward
+    without shifting the phase. Each pass uses half the requested gain in dB.
+
 [`p`](#p){ #p }: `float` • range: [0.0, 1.0]
 :   :octicons-milestone-24: Default: `0.5`. The probability of applying this transform.
 

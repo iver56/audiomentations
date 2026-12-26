@@ -9,6 +9,34 @@ from tests.utils import get_chirp_test, get_randn_test
 DEBUG = False
 
 
+@pytest.mark.parametrize("shape", [(513,), (2, 513)])
+@pytest.mark.parametrize("gain_db", [-6.0, 6.0])
+def test_zero_phase(shape, gain_db):
+    sample_rate = 16000
+    center_freq = 4000
+    samples = np.zeros(shape, dtype=np.float32)
+    samples[..., shape[-1] // 2] = 1
+    augment = PeakingFilter(
+        min_center_freq=center_freq,
+        max_center_freq=center_freq,
+        min_gain_db=gain_db,
+        max_gain_db=gain_db,
+        min_q=1,
+        max_q=1,
+        zero_phase=True,
+        p=1.0,
+    )
+
+    result = augment(samples, sample_rate=sample_rate)
+
+    assert result.dtype == np.float32
+    np.testing.assert_allclose(result, result[..., ::-1], atol=1e-7)
+    response = np.fft.rfft(result, n=sample_rate)
+    np.testing.assert_allclose(
+        np.abs(response[..., center_freq]), 10 ** (gain_db / 20), rtol=1e-6
+    )
+
+
 @pytest.mark.parametrize("center_freq", [4000.0])
 @pytest.mark.parametrize("gain_db", [-6.0, +6.0])
 @pytest.mark.parametrize("q_factor", [1.0])

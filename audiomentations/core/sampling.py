@@ -53,8 +53,7 @@ class WeightedChoiceSampler:
             if total == 0:
                 raise ValueError("Sum of weights must be > 0")
 
-            weights /= total
-            self.cdf = np.cumsum(weights)
+            self.cdf = np.cumsum(weights / total)
             # Ensure the last element is exactly 1.0 due to potential floating point errors
             self.cdf[-1] = 1.0
             self._uniform = False

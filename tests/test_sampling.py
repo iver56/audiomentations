@@ -20,6 +20,16 @@ class TestWeightedChoiceSampler:
         assert_allclose(sampler.cdf, [0.2, 1.0])
         assert sampler.cdf[-1] == 1.0
 
+    @pytest.mark.parametrize("writeable", [True, False])
+    def test_init_preserves_array_weights(self, writeable):
+        weights = np.array([1.0, 4.0])
+        weights.flags.writeable = writeable
+
+        sampler = WeightedChoiceSampler(weights=weights)
+
+        assert_array_equal(weights, [1.0, 4.0])
+        assert_allclose(sampler.cdf, [0.2, 1.0])
+
     def test_init_invalid_weights_none(self):
         with pytest.raises(ValueError, match="If 'weights' is None you must supply a positive 'num_items'."):
             WeightedChoiceSampler(weights=None)

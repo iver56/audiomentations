@@ -186,6 +186,9 @@ def a_weighting_frequency_envelope(n_fft, sample_rate):
     """
 
     freqs = np.fft.rfftfreq(n_fft, 1 / sample_rate)
+    # The +2.00 in the A-weighting definition is in decibels:
+    # A(f) = 20 * log10(R_A(f)) + 2.00. In the linear domain used here,
+    # that is a multiplicative factor of 10 ** (2 / 20), not an added 2.00.
     weighting = (
         (12194**2 * freqs**4)
         / (
@@ -193,7 +196,7 @@ def a_weighting_frequency_envelope(n_fft, sample_rate):
             * np.sqrt((freqs**2 + 107.7**2) * (freqs**2 + 737.9**2))
             * (freqs**2 + 12194**2)
         )
-    ) + 2.00
+    ) * 10 ** (2.00 / 20)
     return weighting
 
 

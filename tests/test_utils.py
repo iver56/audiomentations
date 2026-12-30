@@ -105,11 +105,21 @@ def test_a_weighting_curve(sample_rate, n_fft):
             * np.sqrt((freqs**2 + 107.7**2) * (freqs**2 + 737.9**2))
             * (freqs**2 + 12194**2)
         )
-    ) + 2.00
+    ) * 10 ** (2.00 / 20)
 
     assert a_weighting_frequency_envelope(n_fft, sample_rate) == pytest.approx(
         weighting, abs=0.01
     )
+
+
+def test_a_weighting_known_values():
+    # With n_fft == sample_rate the FFT bins are 1 Hz apart, so bin k is k Hz.
+    # Reference A-weighting values: 0 dB at 1000 Hz, about -19.1 dB at 100 Hz,
+    # and no response at DC.
+    weighting = a_weighting_frequency_envelope(48000, 48000)
+    assert weighting[0] == pytest.approx(0.0, abs=1e-9)
+    assert weighting[100] == pytest.approx(10 ** (-19.1 / 20), rel=0.02)
+    assert weighting[1000] == pytest.approx(1.0, abs=0.01)
 
 
 def test_get_crossfade_duration_too_short_duration():

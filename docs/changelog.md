@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Add support for Python 3.14
 
+### Changed
+
+* Bump min numpy version from 1.22.0 to 1.23.2
+
 ### Removed
 
 * Remove support for Python 3.10, as it is past its end of life

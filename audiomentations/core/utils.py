@@ -109,9 +109,9 @@ def calculate_rms_without_silence(samples: NDArray[np.float32], sample_rate: int
     rms_all_windows = np.zeros(samples.shape[-1] // window)
     current_time = 0
 
-    while current_time < samples.shape[-1] - window:
+    while current_time + window <= samples.shape[-1]:
         rms_all_windows[current_time // window] += calculate_rms(
-            samples[current_time : current_time + window]
+            samples[..., current_time : current_time + window]
         )
         current_time += window
 

@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
+        id: setup-python
         with:
           python-version: ${{ matrix.python }}
 
@@ -46,7 +47,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-${{ runner.os }}-py${{ matrix.python }}-${{ hashFiles(matrix.req) }}
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles(matrix.req) }}
 
       - name: Install Python dependencies
         if: steps.cache-venv.outputs.cache-hit != 'true'

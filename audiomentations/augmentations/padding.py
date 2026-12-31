@@ -25,6 +25,7 @@ class Padding(BaseWaveformTransform):
     ):
         """
         :param mode: Padding mode. Must be one of "silence", "wrap", "reflect"
+            Wrap and reflect retain at least one source sample per channel.
         :param min_fraction: Minimum fraction of the signal duration to be padded
         :param max_fraction: Maximum fraction of the signal duration to be padded
         :param pad_section: Which part of the signal should be replaced with padding:
@@ -56,7 +57,11 @@ class Padding(BaseWaveformTransform):
 
     def apply(self, samples: NDArray[np.float32], sample_rate: int) -> NDArray[np.float32]:
         padding_length = self.parameters["padding_length"]
-        if padding_length == 0:
+        if self.mode != "silence":
+            # np.pad needs a non-empty source, even when rounding or frozen
+            # parameters request padding as long as the current clip.
+            padding_length = min(padding_length, samples.shape[-1] - 1)
+        if padding_length <= 0:
             return samples
 
         untouched_length = samples.shape[-1] - padding_length

@@ -168,11 +168,20 @@ class AddBackgroundNoise(BaseWaveformTransform):
 
         # Repeat the sound if it shorter than the input sound
         num_samples = len(samples)
-        while len(noise_sound) < num_samples:
-            noise_sound = np.concatenate((noise_sound, noise_sound))
+        noise_length = len(noise_sound)
+        if noise_length < num_samples:
+            # Broadcast the short noise over complete cycles directly into the
+            # output, then add just the prefix needed for the last partial cycle.
+            remainder = num_samples % noise_length
+            stop = num_samples - remainder
+            result = np.empty(num_samples, dtype=np.result_type(samples, noise_sound))
+            np.add(
+                samples[:stop].reshape(-1, noise_length),
+                noise_sound,
+                out=result[:stop].reshape(-1, noise_length),
+            )
+            if remainder:
+                np.add(samples[stop:], noise_sound[:remainder], out=result[stop:])
+            return result
 
-        if len(noise_sound) > num_samples:
-            noise_sound = noise_sound[0:num_samples]
-
-        # Return a mix of the input sound and the background noise sound
-        return samples + noise_sound
+        return samples + noise_sound[:num_samples]

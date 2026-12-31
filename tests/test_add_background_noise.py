@@ -99,6 +99,28 @@ def test_add_background_noise_when_noise_sound_is_too_short():
     assert samples_out.dtype == np.float32
 
 
+@pytest.mark.parametrize("length", [12, 14])
+def test_short_background_noise_repeats_with_exact_or_partial_cycles(length):
+    sample_rate = 44100
+    samples = np.arange(2 * length, dtype=np.float32)[::2]
+    original = samples.copy()
+    noise = np.array([1.0, -1.0, 1.0], dtype=np.float32)
+    augmenter = AddBackgroundNoise(
+        sounds_path=os.path.join(DEMO_DIR, "background_noises"),
+        noise_rms="absolute",
+        min_absolute_rms_db=-20,
+        max_absolute_rms_db=-20,
+        noise_transform=lambda signal, rate: noise,
+        p=1.0,
+    )
+
+    result = augmenter(samples=samples, sample_rate=sample_rate)
+
+    np.testing.assert_array_equal(result, original + 0.1 * np.resize(noise, length))
+    np.testing.assert_array_equal(samples, original)
+    assert result.dtype == samples.dtype
+
+
 def test_try_add_almost_silent_file():
     samples = np.sin(np.linspace(0, 440 * 2 * np.pi, 30000)).astype(np.float32)
     sample_rate = 48000

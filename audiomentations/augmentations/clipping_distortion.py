@@ -44,7 +44,7 @@ class ClippingDistortion(BaseWaveformTransform):
             )
 
     def apply(self, samples: NDArray[np.float32], sample_rate: int) -> NDArray[np.float32]:
-        lower_percentile_threshold = int(self.parameters["percentile_threshold"] / 2)
+        lower_percentile_threshold = self.parameters["percentile_threshold"] / 2
         lower_threshold, upper_threshold = np.percentile(
             samples, [lower_percentile_threshold, 100 - lower_percentile_threshold]
         )
